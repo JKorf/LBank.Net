@@ -1,5 +1,6 @@
 using CryptoExchange.Net;
 using CryptoExchange.Net.Interfaces;
+using CryptoExchange.Net.OrderBook.V2.Interfaces;
 using CryptoExchange.Net.SharedApis;
 using LBank.Net;
 using LBank.Net.Clients;
@@ -73,6 +74,7 @@ namespace Microsoft.Extensions.DependencyInjection
             }).SetHandlerLifetime(Timeout.InfiniteTimeSpan);
             services.Add(new ServiceDescriptor(typeof(ILBankSocketClient), x => { return new LBankSocketClient(x.GetRequiredService<IOptions<LBankSocketOptions>>(), x.GetRequiredService<ILoggerFactory>()); }, socketClientLifeTime ?? ServiceLifetime.Singleton));
 
+            services.AddTransient<IClientOrderBookFactory, LBankClientOrderBookFactory>();
             services.AddTransient<ILBankOrderBookFactory, LBankOrderBookFactory>();
             services.AddTransient<ITrackerFactory, LBankTrackerFactory>();
             services.AddTransient<ILBankTrackerFactory, LBankTrackerFactory>();
