@@ -21,7 +21,7 @@ namespace LBank.Net.Clients.SpotApi
     internal partial class LBankRestClientSpotApi : RestApiClient<LBankEnvironment, LBankAuthenticationProvider, LBankCredentials>, ILBankRestClientSpotApi
     {
         #region fields 
-        private readonly LBankRestClientSpotSharedApi _sharedApi;
+        private readonly Lazy<LBankRestClientSpotSharedApi> _sharedApi;
 
         protected override ErrorMapping ErrorMapping => LBankErrors.Errors;
 
@@ -46,7 +46,7 @@ namespace LBank.Net.Clients.SpotApi
         {
             RequestBodyFormat = RequestBodyFormat.FormData;
 
-            _sharedApi = new LBankRestClientSpotSharedApi(this);
+            _sharedApi = new(() => new LBankRestClientSpotSharedApi(this));
 
             Account = new LBankRestClientSpotApiAccount(this);
             ExchangeData = new LBankRestClientSpotApiExchangeData(_logger, this);
@@ -101,8 +101,8 @@ namespace LBank.Net.Clients.SpotApi
             => LBankExchange.FormatSymbol(baseAsset, quoteAsset, tradingMode, deliverDate);
 
         /// <inheritdoc />
-        public ILBankRestClientSpotApiShared SharedClient => _sharedApi;
+        public ILBankRestClientSpotApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public ILBankRestClientSpotSharedApi SharedApi => _sharedApi;
+        public ILBankRestClientSpotSharedApi SharedApi => _sharedApi.Value;
     }
 }

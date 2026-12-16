@@ -30,7 +30,7 @@ namespace LBank.Net.Clients.SpotApi
     internal partial class LBankSocketClientSpotApi : SocketApiClient<LBankEnvironment, LBankAuthenticationProvider, LBankCredentials>, ILBankSocketClientSpotApi
     {
         #region fields
-        private readonly LBankSocketClientSpotSharedApi _sharedApi;
+        private readonly Lazy<LBankSocketClientSpotSharedApi> _sharedApi;
 
         protected override ErrorMapping ErrorMapping => LBankErrors.Errors;
 
@@ -74,7 +74,7 @@ namespace LBank.Net.Clients.SpotApi
 
             AddSystemSubscription(new LBankPingSubscription(_logger));
 
-            _sharedApi = new LBankSocketClientSpotSharedApi(this);
+            _sharedApi = new(() => new LBankSocketClientSpotSharedApi(this));
 
             // Server doesn't respond consistently to ping frames
             // KeepAliveInterval = TimeSpan.Zero;
@@ -299,9 +299,9 @@ namespace LBank.Net.Clients.SpotApi
         }
 
         /// <inheritdoc />
-        public ILBankSocketClientSpotApiShared SharedClient => _sharedApi;
+        public ILBankSocketClientSpotApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public ILBankSocketClientSpotSharedApi SharedApi => _sharedApi;
+        public ILBankSocketClientSpotSharedApi SharedApi => _sharedApi.Value;
 
         /// <inheritdoc />
         public override string FormatSymbol(string baseAsset, string quoteAsset, TradingMode tradingMode, DateTime? deliverDate = null)
